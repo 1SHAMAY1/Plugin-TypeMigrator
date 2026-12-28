@@ -15,6 +15,17 @@
 - **Tier 1 Round-Trip & C++ Scaffold**: Rebuild Blueprints from JSON (`-mode=rebuild`) or export `.h`/`.cpp` stubs (`-mode=tocpp`).
 - **Pre-Compiled Win64**: Drop-in `.dll` + `.modules` included (Editor-only; never shipped in runtime builds).
 
+## How It Works
+
+```mermaid
+flowchart LR
+    Assets["BP Structs / Enums / Blueprints"] --> Mode{"Commandlet Mode"}
+    Mode -->|migrate| Hdr["HeaderGenerator -> Native C++ + ReferenceRemapper"]
+    Mode -->|dump| Json["BlueprintDumper -> Schema v2 JSON (CDO / SCS / K2Node)"]
+    Json --> Rebuild["-mode=rebuild -> Tier 1 Blueprint"]
+    Json --> ToCpp["-mode=tocpp -> Tier 1 C++ Scaffold"]
+```
+
 ## Quick Install
 1. Download `TypeMigrator-UE5.8-v1.0.0.zip` from [Releases](https://github.com/1SHAMAY1/Plugin-TypeMigrator/releases/tag/v1.0.0) (or clone into `Plugins/TypeMigrator/`).
 2. Enable **TypeMigrator** under **Edit > Plugins > Editor**.
@@ -23,6 +34,7 @@
 | Guide | Description |
 | :--- | :--- |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Editor toolbar actions, CLI modes, and headless test command |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | Full C++ & Blueprint API reference (signatures, access & purpose) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module design, Schema v2 JSON format, and safety guarantees |
 | [CHANGELOG.md](CHANGELOG.md) | Version history and release notes |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute, code style, and PR checklist |
