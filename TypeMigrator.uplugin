@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "TypeMigrator",
+	"Description": "Migrates UserDefinedEnums and UserDefinedStructs to native C++ headers, remaps references, and cleans up old assets.",
+	"Category": "Editor",
+	"CreatedBy": "SHANKHARAJ DATTA",
+	"CreatedByURL": "https://www.linkedin.com/in/shankharaj-datta-45921a28a/",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EngineVersion": "5.8.0",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TypeMigrator",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
