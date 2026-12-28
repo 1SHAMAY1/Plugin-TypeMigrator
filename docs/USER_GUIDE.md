@@ -123,68 +123,64 @@ Test suite location: `Source/TypeMigrator/Private/Tests/TypeMigratorTests.cpp`.
 
 ---
 
-## Complete C++ API Reference (Extracted from Headers)
+## Complete C++ & Blueprint API Reference
 
-> Editor-only C++ plugin — accessed via C++ includes, Editor toolbar, or `UnrealEditor-Cmd.exe` commandlet (no Blueprint UFUNCTION nodes exposed).
+> Verified directly from `Source/**/Public/*.h`. Every signature, access flag, and description below matches the actual header declarations.
 
-### `BlueprintDumper` (`Source\TypeMigrator\Public\BlueprintDumper.h`)
+### `FBlueprintCppExporter` (`Source/TypeMigrator/Public/BlueprintCppExporter.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `static TArray<FString> CollectScanPackagePaths(bool bIncludeProjectPlugins)` | C++ |
-| `static TSharedPtr<FJsonObject> DumpGraphNodeToJson(UEdGraphNode* Node)` | C++ |
-| `static TSharedPtr<FJsonObject> DumpBlueprintData(UBlueprint* Blueprint, bool bIncludeInheritedCDODefaults)` | C++ |
-| `static TSharedPtr<FJsonObject> DumpComponentsToJson(UBlueprint* Blueprint)` | C++ |
-| `static TSharedPtr<FJsonObject> DumpGraphToJson(UEdGraph* Graph)` | C++ |
-| `static TSharedPtr<FJsonObject> DumpCDOPropertiesToJson(UObject* Object, UObject* DefaultObjectForDiff)` | C++ |
-| `static void AppendK2NodeMetadata(UEdGraphNode* Node, FJsonObject& OutNodeJson)` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `static bool ExportBlueprintToCpp(UBlueprint* Blueprint, const FString& OutputDir = TEXT(""))` | C++ (Editor) | Writes generated .h/.cpp files into OutputDir (defaults to Saved/BlueprintCppExport/). |
 
-### `HeaderGenerator` (`Source\TypeMigrator\Public\HeaderGenerator.h`)
+### `FBlueprintDumper` (`Source/TypeMigrator/Public/BlueprintDumper.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `void GenerateHeaders(const FTypeMigrationManifest& Manifest)` | C++ |
-| `static FString GenerateEnumHeader(const FEnumManifestInfo& EnumInfo)` | C++ |
-| `static FString GenerateStructHeader(const FStructManifestInfo& StructInfo)` | C++ |
-| `static FString EscapeMetaString(const FString& InValue)` | C++ |
-| `static FString GetDefaultInitializerForType(const FString& CppType)` | C++ |
-| `static bool IsTypeDirectlyHashable(const FString& CppType)` | C++ |
-| `void SortStructsTopologically(TArray<FStructManifestInfo>& InOutStructs)` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `static bool DumpAllProjectAssetsToJson(const FString& OutputDirectory = TEXT(""), bool bIncludeInheritedCDODefaults = true, bool bScanProjectPlugins = true)` | C++ (Editor) | Dumps every project asset under /Game (and optionally enabled project content plugins) to Saved/BlueprintDump/. |
+| `static TSharedPtr<FJsonObject> DumpBlueprintToJsonObject(UBlueprint* Blueprint, bool bIncludeInheritedCDODefaults = true)` | C++ (Editor) | Public testable API returning SchemaVersion 2 JSON for a single Blueprint (no disk write). |
+| `static TArray<FString> CollectScanPackagePaths(bool bIncludeProjectPlugins)` | C++ (Editor) | Collects /Game plus optionally enabled project-owned content plugins (excludes /Engine and Marketplace plugins). |
+| `static TSharedPtr<FJsonObject> DumpGraphNodeToJson(UEdGraphNode* Node)` | C++ (Editor) | Dumps a single graph node including exact K2Node metadata. |
 
-### `ReferenceRemapper` (`Source\TypeMigrator\Public\ReferenceRemapper.h`)
+### `FBlueprintRebuilder` (`Source/TypeMigrator/Public/BlueprintRebuilder.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `bool ExecuteMigration(const FString& JsonManifestPath)` | C++ |
-| `void RemapBlueprintVariables(class UBlueprint* Blueprint, const TMap<FString, UScriptStruct*>& StructMap, const TMap<FString, UEnum*>& EnumMap)` | C++ |
-| `void RemapGraphNodes(class UBlueprint* Blueprint, const TMap<FString, UScriptStruct*>& StructMap)` | C++ |
-| `void DeleteOldAssets(const TArray<FString>& OldAssetPaths)` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `static UBlueprint* RebuildBlueprintFromJsonFile(const FString& JsonFilePath, const FString& TargetPackagePath, FString* OutError = nullptr, bool bTransientOnly = false)` | C++ (Editor) | Loads a SchemaVersion 2 JSON dump from disk and rebuilds a Tier 1 Blueprint asset at TargetPackagePath. |
+| `static UBlueprint* RebuildBlueprintFromJsonObject(const TSharedPtr<FJsonObject>& AssetJson, const FString& TargetPackagePath, FString* OutError = nullptr, bool bTransientOnly = false)` | C++ (Editor) | Rebuilds a Tier 1 Blueprint (ParentClass, Interfaces, Variables, SCS Components, CDOOverrides) from an in-memory JSON object. |
 
-### `TypeMigratorCommandlet` (`Source\TypeMigrator\Public\TypeMigratorCommandlet.h`)
+### `FHeaderGenerator` (`Source/TypeMigrator/Public/HeaderGenerator.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `virtual int32 Main(const FString& Params) override` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `void GenerateHeaders(const FTypeMigrationManifest& Manifest)` | C++ (Editor) | — |
+| `static FString GenerateEnumHeader(const FEnumManifestInfo& EnumInfo)` | C++ (Editor) | Generates a single UENUM header block. Public for headless verification. |
+| `static FString GenerateStructHeader(const FStructManifestInfo& StructInfo)` | C++ (Editor) | Generates a single USTRUCT header block with safe field-by-field == and HashCombine. |
+| `static FString EscapeMetaString(const FString& InValue)` | C++ (Editor) | Escapes backslashes and double quotes for safe UMETA string literals. |
+| `static FString GetDefaultInitializerForType(const FString& CppType)` | C++ (Editor) | Returns a safe default initializer literal for primitive C++ types, or empty if class/struct handles construction. |
+| `static bool IsTypeDirectlyHashable(const FString& CppType)` | C++ (Editor) | Returns true when a generated field type supports GetTypeHash cleanly without UB. |
 
-### `TypeMigratorModule` (`Source\TypeMigrator\Public\TypeMigratorModule.h`)
+### `FReferenceRemapper` (`Source/TypeMigrator/Public/ReferenceRemapper.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `virtual void StartupModule() override` | C++ |
-| `virtual void ShutdownModule() override` | C++ |
-| `void RegisterMenuExtensions()` | C++ |
-| `void OnStoreDataAndGenerateHeaders()` | C++ |
-| `void OnReplaceReferencesAndCleanup()` | C++ |
-| `void OnDumpAllAssetsToJson()` | C++ |
-| `void OnRebuildBlueprintFromJson()` | C++ |
-| `void OnExportBlueprintToCpp()` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `bool ExecuteMigration(const FString& JsonManifestPath)` | C++ (Editor) | — |
 
-### `TypeScanner` (`Source\TypeMigrator\Public\TypeScanner.h`)
+### `UTypeMigratorCommandlet` (`Source/TypeMigrator/Public/TypeMigratorCommandlet.h`)
 
-| Signature | Access |
-| :--- | :---: |
-| `bool SaveManifestToJson(const FTypeMigrationManifest& Manifest, const FString& FilePath)` | C++ |
-| `void ExtractEnums(FTypeMigrationManifest& OutManifest)` | C++ |
-| `void ExtractStructs(FTypeMigrationManifest& OutManifest)` | C++ |
-| `void ExtractOccurrences(FTypeMigrationManifest& OutManifest)` | C++ |
-| `FString ConvertPropertyToCppType(const FProperty* Prop)` | C++ |
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `virtual int32 Main(const FString& Params) override` | C++ (Editor) | Entry point for headless execution |
+
+### `FTypeMigratorModule` (`Source/TypeMigrator/Public/TypeMigratorModule.h`)
+
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `virtual void StartupModule() override` | C++ (Editor) | — |
+| `virtual void ShutdownModule() override` | C++ (Editor) | — |
+
+### `FTypeScanner` (`Source/TypeMigrator/Public/TypeScanner.h`)
+
+| Function Signature | Access | Purpose |
+| :--- | :---: | :--- |
+| `bool SaveManifestToJson(const FTypeMigrationManifest& Manifest, const FString& FilePath)` | C++ (Editor) | — |
