@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Shankharaj Datta. All Rights Reserved. Licensed under the MIT License.
+
 #include "HeaderGenerator.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"

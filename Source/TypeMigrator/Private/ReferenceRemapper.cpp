@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Shankharaj Datta. All Rights Reserved. Licensed under the MIT License.
+
 #include "ReferenceRemapper.h"
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Kismet2/KismetEditorUtilities.h"
@@ -26,7 +28,6 @@ bool FReferenceRemapper::ExecuteMigration(const FString& JsonManifestPath)
 		return false;
 	}
 
-	// 1. Build Property Renaming / Redirection Map: RawName -> CleanName
 	TMap<FString, FString> RawToCleanMemberMap;
 	TMap<FString, UScriptStruct*> StructMap;
 	TMap<FString, UEnum*> EnumMap;
@@ -108,7 +109,6 @@ bool FReferenceRemapper::ExecuteMigration(const FString& JsonManifestPath)
 		}
 	}
 
-	// 2. Remap Affected Blueprints
 	TArray<UPackage*> DirtyPackages;
 	const auto& OccurrencesArray = RootObject->GetArrayField(TEXT("Occurrences"));
 
@@ -146,13 +146,11 @@ bool FReferenceRemapper::ExecuteMigration(const FString& JsonManifestPath)
 		DirtyPackages.AddUnique(Blueprint->GetOutermost());
 	}
 
-	// 3. Save Packages
 	if (DirtyPackages.Num() > 0)
 	{
 		UEditorLoadingAndSavingUtils::SavePackages(DirtyPackages, true);
 	}
 
-	// 4. Force Delete Old BP Assets (ObjectTools::ForceDeleteObjects)
 	DeleteOldAssets(AssetsToDelete);
 
 	return true;

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Shankharaj Datta. All Rights Reserved. Licensed under the MIT License.
+
 #include "BlueprintDumper.h"
 #include "TypeMigratorModule.h"
 
@@ -174,7 +176,6 @@ TSharedPtr<FJsonObject> FBlueprintDumper::DumpBlueprintData(UBlueprint* Blueprin
 	BPJson->SetStringField(TEXT("ParentClass"), Blueprint->ParentClass ? Blueprint->ParentClass->GetPathName() : TEXT("None"));
 	BPJson->SetStringField(TEXT("BlueprintType"), UEnum::GetValueAsString(Blueprint->BlueprintType));
 
-	// 1. Implemented Interfaces
 	TArray<TSharedPtr<FJsonValue>> InterfacesArray;
 	for (const FBPInterfaceDescription& InterfaceDesc : Blueprint->ImplementedInterfaces)
 	{
@@ -185,7 +186,6 @@ TSharedPtr<FJsonObject> FBlueprintDumper::DumpBlueprintData(UBlueprint* Blueprin
 	}
 	BPJson->SetArrayField(TEXT("ImplementedInterfaces"), InterfacesArray);
 
-	// 2. Member Variables (with full SubCategoryObject path + map PinValueType + ref/const flags)
 	TArray<TSharedPtr<FJsonValue>> VariablesArray;
 	for (const FBPVariableDescription& Var : Blueprint->NewVariables)
 	{
@@ -213,14 +213,12 @@ TSharedPtr<FJsonObject> FBlueprintDumper::DumpBlueprintData(UBlueprint* Blueprin
 	}
 	BPJson->SetArrayField(TEXT("MemberVariables"), VariablesArray);
 
-	// 3. SimpleConstructionScript Component Hierarchy
 	TSharedPtr<FJsonObject> SCSObj = DumpComponentsToJson(Blueprint);
 	if (SCSObj.IsValid())
 	{
 		BPJson->SetArrayField(TEXT("Components"), SCSObj->GetArrayField(TEXT("Components")));
 	}
 
-	// 4. CDO Overrides (diff vs ParentClass CDO) + Optional Full CDODefaults snapshot (anti-hallucination)
 	if (Blueprint->GeneratedClass)
 	{
 		UObject* CDO = Blueprint->GeneratedClass->GetDefaultObject(false);
@@ -235,7 +233,6 @@ TSharedPtr<FJsonObject> FBlueprintDumper::DumpBlueprintData(UBlueprint* Blueprin
 		}
 	}
 
-	// 5. Graphs & Nodes (Full logic representation + K2Node metadata)
 	TArray<UEdGraph*> AllGraphs;
 	Blueprint->GetAllGraphs(AllGraphs);
 

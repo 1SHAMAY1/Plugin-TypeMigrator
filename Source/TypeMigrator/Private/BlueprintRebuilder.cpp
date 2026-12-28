@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Shankharaj Datta. All Rights Reserved. Licensed under the MIT License.
+
 #include "BlueprintRebuilder.h"
 #include "TypeMigratorModule.h"
 
@@ -168,7 +170,6 @@ UBlueprint* FBlueprintRebuilder::RebuildBlueprintFromJsonObject(
 		return nullptr;
 	}
 
-	// 1. Implemented Interfaces
 	if (BPData->HasTypedField<EJson::Array>(TEXT("ImplementedInterfaces")))
 	{
 		for (const TSharedPtr<FJsonValue>& Val : BPData->GetArrayField(TEXT("ImplementedInterfaces")))
@@ -181,7 +182,6 @@ UBlueprint* FBlueprintRebuilder::RebuildBlueprintFromJsonObject(
 		}
 	}
 
-	// 2. Member Variables
 	if (BPData->HasTypedField<EJson::Array>(TEXT("MemberVariables")))
 	{
 		for (const TSharedPtr<FJsonValue>& Val : BPData->GetArrayField(TEXT("MemberVariables")))
@@ -206,7 +206,6 @@ UBlueprint* FBlueprintRebuilder::RebuildBlueprintFromJsonObject(
 		}
 	}
 
-	// 3. SimpleConstructionScript Components
 	if (NewBP->SimpleConstructionScript && BPData->HasTypedField<EJson::Array>(TEXT("Components")))
 	{
 		USimpleConstructionScript* SCS = NewBP->SimpleConstructionScript;
@@ -277,7 +276,6 @@ UBlueprint* FBlueprintRebuilder::RebuildBlueprintFromJsonObject(
 	// Compile once so GeneratedClass exists before applying CDOOverrides.
 	FKismetEditorUtilities::CompileBlueprint(NewBP, EBlueprintCompileOptions::SkipGarbageCollection);
 
-	// 4. Apply CDOOverrides onto compiled GeneratedClass CDO
 	if (NewBP->GeneratedClass && BPData->HasTypedField<EJson::Object>(TEXT("CDOOverrides")))
 	{
 		UObject* CDO = NewBP->GeneratedClass->GetDefaultObject(false);
