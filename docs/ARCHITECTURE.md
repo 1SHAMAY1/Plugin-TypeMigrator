@@ -14,7 +14,7 @@
 | `FBlueprintDumper` | Exports Blueprints to **Schema v2 JSON** (`CDOOverrides`, full `CDODefaults`, `SimpleConstructionScript` components, `PinSubCategory`, full `SubCategoryObject` `GetPathName()`, map `PinValueType`, and exact `K2Node` metadata). |
 | `FBlueprintRebuilder` | Tier 1 JSON → Blueprint rebuilder restoring variables, containers, component templates, and UE 5.8 `PC_Real` `PinSubCategory`. |
 | `FBlueprintCppExporter` | Tier 1 Blueprint → `.h`/`.cpp` class scaffold generator using `TryGetStringField` for optional map metadata. |
-| `UHeadlessMigrationCommandlet` | CLI entry point exposing `-mode=export|remap|dump|rebuild|tocpp` for CI pipelines. |
+| `UTypeMigratorCommandlet` | CLI entry point exposing `-mode=export|remap|dump|rebuild|tocpp` for CI pipelines. |
 
 ## Headless & CI Safety
 - All user prompts (`FMessageDialog`) are guarded behind `!FApp::IsUnattended() && !GIsAutomationTesting`.

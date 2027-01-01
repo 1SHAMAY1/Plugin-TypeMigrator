@@ -20,7 +20,7 @@
 ```mermaid
 flowchart LR
     Assets["BP Structs / Enums / Blueprints"] --> Mode{"Commandlet Mode"}
-    Mode -->|migrate| Hdr["HeaderGenerator -> Native C++ + ReferenceRemapper"]
+    Mode -->|export / remap| Hdr["HeaderGenerator -> Native C++ + ReferenceRemapper"]
     Mode -->|dump| Json["BlueprintDumper -> Schema v2 JSON (CDO / SCS / K2Node)"]
     Json --> Rebuild["-mode=rebuild -> Tier 1 Blueprint"]
     Json --> ToCpp["-mode=tocpp -> Tier 1 C++ Scaffold"]
